@@ -1,0 +1,43 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Trip {
+  id          String              @id @default(cuid()) // or @default(uuid())
+  destination String
+  startDate   DateTime
+  endDate     DateTime
+  activities  ItineraryActivity[]
+}
+
+model Activity {
+  id          Int                 @id @default(autoincrement())
+  name        String              @unique 
+  category    String
+  duration    Int
+  location    String
+  latitude    Float?
+  longitude   Float?
+  cost        Float    @default(0)
+  itineraries ItineraryActivity[]
+}
+
+
+model ItineraryActivity {
+  id         Int      @id @default(autoincrement())
+  tripId     String
+  activityId Int
+  dayNumber  Int
+  notes      String?
+  trip       Trip     @relation(fields: [tripId], references: [id])
+  activity   Activity @relation(fields: [activityId], references: [id])
+
+  @@index([tripId])
+  @@index([activityId])
+}
+
